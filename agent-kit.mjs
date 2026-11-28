@@ -29,6 +29,12 @@ export const tools = [
     parameters: q({ system: s("TARGET, Fedwire, or CHAPS"), date: s("YYYY-MM-DD") }, ["system", "date"]) },
   { name: "agentshield_value", route: "/value", description: "Check a Lynx, ACSS, Real-Time Rail, SIC, or euroSIC value date. TARGET, Fedwire, and CHAPS are settle.",
     parameters: q({ system: s("Lynx, ACSS, RTR, SIC, or euroSIC"), date: s("YYYY-MM-DD") }, ["system", "date"]) },
+  { name: "agentshield_payee", route: "/payee", description: "Check a company before it is treated as the payee: official register status, EU VIES, GLEIF and IBAN format, plus name_match against the invoice name. Returns decision proceed or review and failed checks. A silent source is not charged. Not a sanctions screen.",
+    parameters: q({ country: s("Register country for number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA, US"), number: s("Company number in that register's shape"), name: s("Optional company name as written on the invoice"), vatid: s("Optional EU VAT id with prefix"), lei: s("Optional 20-character LEI"), iban: s("Optional beneficiary IBAN"), amount: s("Optional decimal amount"), currency: s("Optional currency code"), reference: s("Optional remittance text") }, []) },
+  { name: "agentshield_register", route: "/register", method: "GET", description: "Official company register name and status for a company number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA federal, US EDGAR. Returns legal_name, entity_status, status_class (active, wind_up, inactive, unknown, not_found) and next. A bad check digit or a silent register is not charged.",
+    parameters: q({ country: s("Two-letter register country"), number: s("Company number in that register's shape") }, ["country", "number"]) },
+  { name: "agentshield_gleif", route: "/gleif", method: "GET", description: "Live GLEIF record for an LEI: legal name, entity status, jurisdiction. If GLEIF does not answer, the call is not charged.",
+    parameters: q({ code: s("20-character LEI with a valid checksum") }, ["code"]) },
   { name: "agentshield_choose", route: null, description: "Free. Ask whether a subtask is worth paying for. Returns pay, compute or skip and the route to call.",
     parameters: q({ task: s("One sentence: what you are about to do or look up") }, ["task"]) },
 ];
@@ -39,7 +45,7 @@ export const tools = [
 //            Silent when not set. Example: onPay: (p) => console.log(`[agentshield] ${p.route} ${p.price_usdc} USDC ${p.transaction}`)
 //   dryRun   no payment and no key needed. Each call sends the unpaid request and returns the live price from the 402
 //            ({ dryRun: true, would_pay, price_usdc, ... }) or the free 404. It never returns a made-up check result.
-//            Also on with env AGENTSHIELD_DRY_RUN=1, for CI. A real check needs a real payment on Base. A retired /try path is not a rehearsal.
+//            Also on with env AGENTSHIELD_DRY_RUN=1, for CI. A real check needs a real payment on Base. Sepolia /try routes are experiments, not the production checks.
 export function createAgentShield({ key = process.env.X402_PAYER_KEY, ref = process.env.X402_REF, maxUsdc = 0.1, onPay = null,
   dryRun = process.env.AGENTSHIELD_DRY_RUN === "1" } = {}) {
   let paidFetch = null;
@@ -63,11 +69,14 @@ export function createAgentShield({ key = process.env.X402_PAYER_KEY, ref = proc
     const url = new URL(BASE + tool.route);
     const clean = {};
     for (const [k, v] of Object.entries(args)) if (v !== undefined && v !== "") clean[k] = String(v);
-    // The bundles take a JSON body (POST), so IBANs and names never appear in a URL.
-    const headers = { accept: "application/json", "content-type": "application/json" };
+    // The bundles take a JSON body (POST), so IBANs and names never appear in a URL. /register and /gleif are GET lookups with public identifiers.
+    const isGet = tool.method === "GET";
+    const headers = isGet ? { accept: "application/json" } : { accept: "application/json", "content-type": "application/json" };
     if (ref) headers["x-agent-ref"] = ref;
-    const body = JSON.stringify(clean);
-    const probe = await fetch(url, { method: "POST", headers, body });
+    if (isGet) for (const [k, v] of Object.entries(clean)) url.searchParams.set(k, v);
+    const body = isGet ? undefined : JSON.stringify(clean);
+    const method = isGet ? "GET" : "POST";
+    const probe = await fetch(url, { method, headers, body });
     // Not 402: a free 404 (unknown input, not charged, do not retry) or an error. Nothing was paid.
     if (probe.status !== 402) return { status: probe.status, charged: false, ...(await probe.json().catch(() => ({}))) };
     const req = decode(probe.headers.get("payment-required"));
@@ -76,7 +85,7 @@ export function createAgentShield({ key = process.env.X402_PAYER_KEY, ref = proc
     if (dryRun) return { dryRun: true, status: 402, charged: false, route: tool.route, price_usdc: price, network: accept?.network ?? null,
       would_pay: price !== null && price <= maxUsdc, note: "Dry run: price from the live 402. No payment, no check result." };
     if (price === null || price > maxUsdc) return { error: `price ${price} USDC exceeds maxUsdc ${maxUsdc}`, charged: false };
-    const res = await paidFetch(url, { method: "POST", headers, body });
+    const res = await paidFetch(url, { method, headers, body });
     const out = { status: res.status, ...(await res.json().catch(() => ({}))) };
     const settle = decode(res.headers.get("payment-response"));
     if (onPay && settle) {
