@@ -281,6 +281,92 @@
     }
   },
   {
+    "name": "agentshield_payee",
+    "description": "Check a company before it is treated as the payee: official register status, EU VIES, GLEIF and IBAN format, plus name_match against the invoice name. Returns decision proceed or review and failed checks. A silent source is not charged. Not a sanctions screen.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "description": "Register country for number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA, US"
+        },
+        "number": {
+          "type": "string",
+          "description": "Company number in that register's shape"
+        },
+        "name": {
+          "type": "string",
+          "description": "Optional company name as written on the invoice"
+        },
+        "vatid": {
+          "type": "string",
+          "description": "Optional EU VAT id with prefix"
+        },
+        "lei": {
+          "type": "string",
+          "description": "Optional 20-character LEI"
+        },
+        "iban": {
+          "type": "string",
+          "description": "Optional beneficiary IBAN"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Optional decimal amount"
+        },
+        "currency": {
+          "type": "string",
+          "description": "Optional currency code"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Optional remittance text"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_register",
+    "description": "Official company register name and status for a company number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA federal, US EDGAR. Returns legal_name, entity_status, status_class (active, wind_up, inactive, unknown, not_found) and next. A bad check digit or a silent register is not charged.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "description": "Two-letter register country"
+        },
+        "number": {
+          "type": "string",
+          "description": "Company number in that register's shape"
+        }
+      },
+      "required": [
+        "country",
+        "number"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_gleif",
+    "description": "Live GLEIF record for an LEI: legal name, entity status, jurisdiction. If GLEIF does not answer, the call is not charged.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "20-character LEI with a valid checksum"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "agentshield_choose",
     "description": "Free. Ask whether a subtask is worth paying for. Returns pay, compute or skip and the route to call.",
     "parameters": {
