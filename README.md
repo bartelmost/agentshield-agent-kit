@@ -80,6 +80,7 @@ fields before you proceed. Unknown input returns 404 and is not charged.
 
 - Routes and live prices: https://agentshield.live/routes
 - Paid route outputs, one public paid body per route: https://agentshield.live/route-outputs.md
+- Company name to one official number, then /register for status: https://agentshield.live/name?country=GB&name=TESCO%20PLC
 - Also on PayAPI Market: https://payapi.market/provider/agentshield-live-0cb4992a
 - Agent overview: https://agentshield.live/llms.txt
 - OpenAPI: https://agentshield.live/openapi.json
