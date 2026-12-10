@@ -3,7 +3,7 @@
 **Verify before you act.** Tool definitions and a paying caller for [agentshield.live](https://agentshield.live): deterministic pay-per-call checks an AI agent runs before money moves, an invoice goes out, or a deadline is promised.
 
 - Payee check: `/payee` answers "may I pay this company?" from the official register, EU VIES, GLEIF and the IBAN format, with `name_match` against the invoice name
-- Live lookups: `/register` (11 official company registers, `status_class` active, wind_up, inactive) and `/gleif`
+- Live lookups: `/register` (14 official company registers, `status_class` active, wind_up, inactive) and `/gleif`
 - Bundles: `/transfer`, `/invoice`, `/fields`, `/routing`, `/deadline`, `/holidays`, `/cryptopay`, `/settle`, `/value`, plus every single check on the route list
 - Each answer has `ok` and a `failed` list, so it drops into if/else logic
 - x402: USDC on Base, from 0.001 USDC per call, no account, no API key
@@ -12,7 +12,7 @@
 
 ## Install
 
-1.3.0 adds `agentshield_payee`, `agentshield_register` and `agentshield_gleif`. `/register` and `/gleif` are GET lookups. A real check is the production route on Base.
+1.3.1 names Estonia on `/register`. 1.3.0 adds `agentshield_payee`, `agentshield_register` and `agentshield_gleif`. `/register` and `/gleif` are GET lookups. A real check is the production route on Base.
 
 ```
 npm i agentshield-live
@@ -79,9 +79,6 @@ fields before you proceed. Unknown input returns 404 and is not charged.
 ## Links
 
 - Routes and live prices: https://agentshield.live/routes
-- Paid route outputs, one public paid body per route: https://agentshield.live/route-outputs.md
-- Company name to one official number, then /register for status: https://agentshield.live/name?country=GB&name=TESCO%20PLC
-- Also on PayAPI Market: https://payapi.market/provider/agentshield-live-0cb4992a
 - Agent overview: https://agentshield.live/llms.txt
 - OpenAPI: https://agentshield.live/openapi.json
 - MCP: https://agentshield.live/mcp
