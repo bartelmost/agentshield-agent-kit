@@ -329,7 +329,7 @@
   },
   {
     "name": "agentshield_register",
-    "description": "Official company register name and status for a company number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA federal, US EDGAR. Returns legal_name, entity_status, status_class (active, wind_up, inactive, unknown, not_found) and next. A bad check digit or a silent register is not charged.",
+    "description": "Official company register name and status for a company number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA federal, PL KRS, DK CVR, EE, US EDGAR. PL is the 10-digit KRS, not REGON. DK and EE are 8 digits. Returns legal_name, entity_status, status_class (active, wind_up, inactive, unknown, not_found) and next. A bad check digit or a silent register is not charged.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -363,6 +363,56 @@
       "required": [
         "code"
       ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_payee_batch",
+    "description": "Vet up to 10 suppliers in one call (supplier onboarding). Each row is a /payee check; returns proceed or review per row. 0.35 USDC. Not a sanctions screen.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "maxItems": 10,
+          "description": "Objects with country+number, vatid or lei, plus optional name, iban, ref"
+        }
+      },
+      "required": [
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_watch",
+    "description": "Monitor one supplier for 30 days with a weekly recheck. Same inputs as agentshield_payee. Returns a secret watch_id; read changes free at GET /watch?id=. 0.20 USDC.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string"
+        },
+        "number": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "vatid": {
+          "type": "string"
+        },
+        "lei": {
+          "type": "string"
+        },
+        "iban": {
+          "type": "string"
+        }
+      },
+      "required": [],
       "additionalProperties": false
     }
   },
