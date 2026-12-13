@@ -237,6 +237,40 @@
     }
   },
   {
+    "name": "agentshield_quote",
+    "description": "Check a quoted conversion before accepting a payment promise or sending the converted amount. Returns ok, failed, verified, not_verified, the ECB reference rate, source and as_of. A bad code or a silent source is not charged. Not a live trading price.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "from": {"type": "string", "description": "Three-letter currency of the amount"},
+        "to": {"type": "string", "description": "Three-letter currency of the quoted amount"},
+        "amount": {"type": "string", "description": "Positive amount in from"},
+        "quoted": {"type": "string", "description": "Promised counter-amount in to"},
+        "date": {"type": "string", "description": "Optional YYYY-MM-DD"},
+        "tolerance_bps": {"type": "string", "description": "Optional basis points, 1 to 500. Default 100."}
+      },
+      "required": ["from", "to", "amount", "quoted"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_endpoint",
+    "description": "Check a Peppol buyer endpoint before an invoice is sent. Returns whether the OpenPeppol Directory lists the participant and the BIS Billing 3.0 invoice type. Not an SMP lookup. A bad id or a silent directory is not charged.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "participant": {
+          "type": "string",
+          "description": "ISO 6523 id such as 0208:0848934496"
+        }
+      },
+      "required": [
+        "participant"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "agentshield_settle",
     "description": "Check when a TARGET, Fedwire, or CHAPS payment can arrive. Not a bank cutoff.",
     "parameters": {
