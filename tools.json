@@ -242,14 +242,37 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "from": {"type": "string", "description": "Three-letter currency of the amount"},
-        "to": {"type": "string", "description": "Three-letter currency of the quoted amount"},
-        "amount": {"type": "string", "description": "Positive amount in from"},
-        "quoted": {"type": "string", "description": "Promised counter-amount in to"},
-        "date": {"type": "string", "description": "Optional YYYY-MM-DD"},
-        "tolerance_bps": {"type": "string", "description": "Optional basis points, 1 to 500. Default 100."}
+        "from": {
+          "type": "string",
+          "description": "Three-letter currency of the amount"
+        },
+        "to": {
+          "type": "string",
+          "description": "Three-letter currency of the quoted amount"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Positive amount in from"
+        },
+        "quoted": {
+          "type": "string",
+          "description": "Promised counter-amount in to"
+        },
+        "date": {
+          "type": "string",
+          "description": "Optional YYYY-MM-DD"
+        },
+        "tolerance_bps": {
+          "type": "string",
+          "description": "Optional basis points, 1 to 500. Default 100."
+        }
       },
-      "required": ["from", "to", "amount", "quoted"],
+      "required": [
+        "from",
+        "to",
+        "amount",
+        "quoted"
+      ],
       "additionalProperties": false
     }
   },
@@ -385,7 +408,7 @@
   },
   {
     "name": "agentshield_gleif",
-    "description": "Live GLEIF record for an LEI: legal name, entity status, jurisdiction. If GLEIF does not answer, the call is not charged.",
+    "description": "Live GLEIF record for an LEI: legal name, entity status, and jurisdiction (seat). Not a parent, subsidiary, or group hierarchy. 0.01 USDC. If GLEIF does not answer, the call is not charged.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -447,6 +470,78 @@
         }
       },
       "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_preflight",
+    "description": "Check an x402 402 challenge before you sign it. Returns OK_TO_PAY, REVIEW, or DO_NOT_PAY. 0.01 USDC. Does not sign. A clear address is not a clearance. Not legal advice.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "challenge": {
+          "type": "object",
+          "description": "x402 v1 or v2 payment-required object"
+        },
+        "policy": {
+          "type": "object",
+          "description": "Optional max_amount_usdc, max_timeout_seconds, allowed_networks, allowed_pay_to"
+        }
+      },
+      "required": [
+        "challenge"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_sanctions_address",
+    "description": "Exact OFAC SDN digital-currency address match, the same list as /preflight. Returns LISTED or NO_MATCH. 0.004 USDC. A clear result is not a clearance and not legal advice.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "description": "Crypto address as written. An ETH address may include 0x."
+        }
+      },
+      "required": [
+        "address"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_deniedparty",
+    "description": "Exact normalized match on the US Consolidated Screening List. Returns LISTED or NO_MATCH. 0.004 USDC. A clear result is not a clearance and not legal advice. The queried name is not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Party name. Matched exactly after normalization."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_sanctions",
+    "description": "Exact normalized match on OFAC SDN, the UN Security Council list, and the UK Sanctions List. Returns LISTED or NO_MATCH. 0.018 USDC. Not a fuzzy search. A clear result is not a clearance and not legal advice. The queried name is not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Person or company name. Matched exactly after normalization."
+        }
+      },
+      "required": [
+        "name"
+      ],
       "additionalProperties": false
     }
   },

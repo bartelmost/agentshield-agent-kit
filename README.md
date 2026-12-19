@@ -3,7 +3,8 @@
 **Verify before you act.** Tool definitions and a paying caller for [agentshield.live](https://agentshield.live): deterministic pay-per-call checks an AI agent runs before money moves, an invoice goes out, or a deadline is promised.
 
 - Payee check: `/payee` answers "may I pay this company?" from the official register, EU VIES, GLEIF and the IBAN format, with `name_match` against the invoice name
-- Live lookups: `/register` (14 official company registers, `status_class` active, wind_up, inactive) and `/gleif`
+- Live lookups: `/register` (14 official company registers, `status_class` active, wind_up, inactive) and `/gleif` (0.01 USDC: legal name, entity status, and seat. Not a parent, subsidiary, or group hierarchy). A standalone EU VIES lookup is `/vies` at 0.015 USDC
+- Before you sign a foreign 402: `/preflight` (0.01). Name and address screens: `/sanctions` (0.018), `/sanctions-address` (0.004), `/deniedparty` (0.004). A clear result is not a clearance. Up to 10 suppliers: `/payee/batch` (0.35)
 - Bundles: `/transfer`, `/invoice`, `/fields`, `/routing`, `/deadline`, `/holidays`, `/cryptopay`, `/settle`, `/value`, plus every single check on the route list
 - Each answer has `ok` and a `failed` list, so it drops into if/else logic
 - x402: USDC on Base, from 0.001 USDC per call, no account, no API key
@@ -12,7 +13,7 @@
 
 ## Install
 
-1.3.1 names Estonia on `/register`. 1.3.0 adds `agentshield_payee`, `agentshield_register` and `agentshield_gleif`. `/register` and `/gleif` are GET lookups. A real check is the production route on Base.
+1.4.0 adds `agentshield_preflight`, `agentshield_sanctions_address`, `agentshield_deniedparty` and `agentshield_sanctions`, and states the current `/vies` (0.015) and `/gleif` (0.01) prices. `/payee/batch` is 0.35, so raise `maxUsdc` before that call. A real check is the production route on Base.
 
 ```
 npm i agentshield-live
@@ -44,7 +45,7 @@ const out = await shield.call("agentshield_payee", { country: "GB", number: "004
 // out.decision === "proceed" or "review", out.failed, out.legal_name, out.name_match
 ```
 
-0.05 USDC. Send any of `country` + `number`, `vatid`, or `lei`, plus optional `name` and `iban`. A source you asked for that does not answer means no charge. `review` means a human decides. Not a sanctions screen.
+0.05 USDC. Send any of `country` + `number`, `vatid`, or `lei`, plus optional `name` and `iban`. A source you asked for that does not answer means no charge. `review` means a human decides. Not a sanctions screen. For a sanctions question use `agentshield_sanctions`, `agentshield_sanctions_address` or `agentshield_deniedparty`. `/payee/batch` vets up to 10 rows for 0.35 USDC and needs `maxUsdc` of at least 0.35.
 
 ## Cost log and dry run
 
@@ -65,6 +66,12 @@ await shield.call("agentshield_invoice", { net: "100.00", gross: "119.00", count
 
 A dry run sends only the unpaid request. It returns the live price from the 402, or the free 404 for missing or unknown input. It never pays and never returns a check result. A real check is the production route on Base.
 
+## Receipt and demo
+
+A paid answer carries `X-AgentShield-Receipt`, an Ed25519 signature over the response hash, method, path and status. `call()` returns it as `receipt`. It is not the x402 payment header. Check it at `POST /receipt/verify` with `{ "receipt": "..." }`. The public key is `https://agentshield.live/.well-known/agentshield-receipt.json`. An unpaid call has no receipt.
+
+`https://agentshield.live/demo` is a browser demo with fixed examples and a tight rate limit. It is not a free live register lookup.
+
 ## No code: system prompt
 
 ```
@@ -83,6 +90,8 @@ fields before you proceed. Unknown input returns 404 and is not charged.
 - OpenAPI: https://agentshield.live/openapi.json
 - MCP: https://agentshield.live/mcp
 - Status: https://agentshield.live/status
+- Browser demo: https://agentshield.live/demo
+- Receipt key: https://agentshield.live/.well-known/agentshield-receipt.json
 - Contact: support@agentshield.live
 
 Not a firewall, not a security audit, not a certificate. Answers are stored and deterministic, not live market data.

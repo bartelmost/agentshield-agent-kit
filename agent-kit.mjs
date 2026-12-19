@@ -37,10 +37,18 @@ export const tools = [
     parameters: q({ country: s("Register country for number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA, US"), number: s("Company number in that register's shape"), name: s("Optional company name as written on the invoice"), vatid: s("Optional EU VAT id with prefix"), lei: s("Optional 20-character LEI"), iban: s("Optional beneficiary IBAN"), amount: s("Optional decimal amount"), currency: s("Optional currency code"), reference: s("Optional remittance text") }, []) },
   { name: "agentshield_register", route: "/register", method: "GET", description: "Official company register name and status for a company number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA federal, PL KRS, DK CVR, EE, US EDGAR. PL is the 10-digit KRS, not REGON. DK and EE are 8 digits. Returns legal_name, entity_status, status_class (active, wind_up, inactive, unknown, not_found) and next. A bad check digit or a silent register is not charged.",
     parameters: q({ country: s("Two-letter register country"), number: s("Company number in that register's shape") }, ["country", "number"]) },
-  { name: "agentshield_gleif", route: "/gleif", method: "GET", description: "Live GLEIF record for an LEI: legal name, entity status, jurisdiction. If GLEIF does not answer, the call is not charged.",
+  { name: "agentshield_gleif", route: "/gleif", method: "GET", description: "Live GLEIF record for an LEI: legal name, entity status, and jurisdiction (seat). Not a parent, subsidiary, or group hierarchy. 0.01 USDC. If GLEIF does not answer, the call is not charged.",
     parameters: q({ code: s("20-character LEI with a valid checksum") }, ["code"]) },
-  { name: "agentshield_payee_batch", route: "/payee/batch", description: "Vet up to 10 suppliers in one call (supplier onboarding). Each row is a /payee check; returns proceed or review per row. Not a sanctions screen.",
+  { name: "agentshield_payee_batch", route: "/payee/batch", description: "Vet up to 10 suppliers in one call (supplier onboarding). Each row is a /payee check; returns proceed or review per row. 0.35 USDC. Not a sanctions screen.",
     parameters: { type: "object", properties: { rows: { type: "array", maxItems: 10, items: { type: "object" }, description: "Objects with country+number, vatid or lei, plus optional name, iban, ref" } }, required: ["rows"], additionalProperties: false } },
+  { name: "agentshield_preflight", route: "/preflight", description: "Check an x402 402 challenge before you sign it. Returns OK_TO_PAY, REVIEW, or DO_NOT_PAY. 0.01 USDC. Does not sign. A clear address is not a clearance. Not legal advice.",
+    parameters: q({ challenge: { type: "object", description: "x402 v1 or v2 payment-required object" }, policy: { type: "object", description: "Optional max_amount_usdc, max_timeout_seconds, allowed_networks, allowed_pay_to" } }, ["challenge"]) },
+  { name: "agentshield_sanctions_address", route: "/sanctions-address", method: "GET", description: "Exact OFAC SDN digital-currency address match, the same list as /preflight. Returns LISTED or NO_MATCH. 0.004 USDC. A clear result is not a clearance and not legal advice.",
+    parameters: q({ address: s("Crypto address as written. An ETH address may include 0x.") }, ["address"]) },
+  { name: "agentshield_deniedparty", route: "/deniedparty", method: "GET", description: "Exact normalized match on the US Consolidated Screening List. Returns LISTED or NO_MATCH. 0.004 USDC. A clear result is not a clearance and not legal advice. The queried name is not stored.",
+    parameters: q({ name: s("Party name. Matched exactly after normalization.") }, ["name"]) },
+  { name: "agentshield_sanctions", route: "/sanctions", method: "GET", description: "Exact normalized match on OFAC SDN, the UN Security Council list, and the UK Sanctions List. Returns LISTED or NO_MATCH. 0.018 USDC. Not a fuzzy search. A clear result is not a clearance and not legal advice. The queried name is not stored.",
+    parameters: q({ name: s("Person or company name. Matched exactly after normalization.") }, ["name"]) },
   { name: "agentshield_watch", route: "/watch", description: "Monitor one supplier for 30 days with a weekly recheck. Same inputs as agentshield_payee. Returns a secret watch_id; read changes free at GET /watch?id=.",
     parameters: q({ country: s("Register country"), number: s("Company number"), name: s("Optional name"), vatid: s("Optional EU VAT id"), lei: s("Optional LEI"), iban: s("Optional IBAN") }, []) },
   { name: "agentshield_choose", route: null, description: "Free. Ask whether a subtask is worth paying for. Returns pay, compute or skip and the route to call.",
@@ -76,8 +84,11 @@ export function createAgentShield({ key = process.env.X402_PAYER_KEY, ref = proc
     if (!tool.route) return choose(args.task);
     const url = new URL(BASE + tool.route);
     const clean = {};
-    for (const [k, v] of Object.entries(args)) if (v !== undefined && v !== "") clean[k] = String(v);
-    // The bundles take a JSON body (POST), so IBANs and names never appear in a URL. /register and /gleif are GET lookups with public identifiers.
+    for (const [k, v] of Object.entries(args)) {
+      if (v === undefined || v === "") continue;
+      clean[k] = v !== null && typeof v === "object" ? v : String(v);
+    }
+    // POST bodies keep objects, so /preflight and /payee/batch can send a challenge or rows. GET lookups put public identifiers in the query.
     const isGet = tool.method === "GET";
     const headers = isGet ? { accept: "application/json" } : { accept: "application/json", "content-type": "application/json" };
     if (ref) headers["x-agent-ref"] = ref;
@@ -95,6 +106,8 @@ export function createAgentShield({ key = process.env.X402_PAYER_KEY, ref = proc
     if (price === null || price > maxUsdc) return { error: `price ${price} USDC exceeds maxUsdc ${maxUsdc}`, charged: false };
     const res = await paidFetch(url, { method, headers, body });
     const out = { status: res.status, ...(await res.json().catch(() => ({}))) };
+    const receipt = res.headers.get("x-agentshield-receipt");
+    if (receipt) out.receipt = receipt;
     const settle = decode(res.headers.get("payment-response"));
     if (onPay && settle) {
       try {
