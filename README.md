@@ -13,7 +13,7 @@
 
 ## Install
 
-1.5.0 adds `agentshield_xrechnung` (0.04), `agentshield_zugferd` (0.05), and `agentshield_einvoice_check` (0.07). Raise `maxUsdc` to at least 0.07 before the bundle. A valid result is not tax advice. 1.4.0 adds `agentshield_preflight`, `agentshield_sanctions_address`, `agentshield_deniedparty` and `agentshield_sanctions`, and states the current `/vies` (0.015) and `/gleif` (0.01) prices. `/payee/batch` is 0.35, so raise `maxUsdc` before that call. A real check is the production route on Base.
+1.6.0 adds `agentshield_einvoice_convert` (0.18) and `agentshield_einvoice_build` (0.06). A text PDF stays local. A scan goes to OpenRouter. Raise maxUsdc to at least 0.18 before the converter. 1.5.0 adds `agentshield_xrechnung` (0.04), `agentshield_zugferd` (0.05), and `agentshield_einvoice_check` (0.07). Raise `maxUsdc` to at least 0.07 before the bundle. A valid result is not tax advice. 1.4.0 adds `agentshield_preflight`, `agentshield_sanctions_address`, `agentshield_deniedparty` and `agentshield_sanctions`, and states the current `/vies` (0.015) and `/gleif` (0.01) prices. `/payee/batch` is 0.35, so raise `maxUsdc` before that call. A real check is the production route on Base.
 
 ```
 npm i agentshield-live

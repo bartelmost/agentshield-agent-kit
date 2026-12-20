@@ -1,5 +1,52 @@
 [
   {
+    "name": "agentshield_einvoice_convert",
+    "description": "Read a PDF or a scan and build an XRechnung or ZUGFeRD file when every required field is visible. 0.18 USDC. A text PDF stays local. A scan goes to OpenRouter. Missing fields are incomplete and no file. Nothing is stored. Not tax advice.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pdf_base64": {
+          "type": "string"
+        },
+        "image_base64": {
+          "type": "string"
+        },
+        "target_format": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_einvoice_build",
+    "description": "Build an XRechnung 3.0.2 XML or a ZUGFeRD 2.4 PDF/A-3 from invoice fields. 0.06 USDC. Missing fields or a failed checker are not charged. Not tax advice. The file is not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "format": {
+          "type": "string"
+        },
+        "invoice_number": {
+          "type": "string"
+        },
+        "seller": {
+          "type": "object"
+        },
+        "buyer": {
+          "type": "object"
+        },
+        "lines": {
+          "type": "array"
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "agentshield_transfer",
     "description": "Check a bank transfer before money moves: IBAN, BIC, amount, SEPA scope, remittance text, name. Returns ok and failed fields.",
     "parameters": {

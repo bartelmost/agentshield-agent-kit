@@ -57,6 +57,10 @@ export const tools = [
     parameters: q({ pdf_base64: s("PDF bytes as base64.") }, ["pdf_base64"]) },
   { name: "agentshield_einvoice_check", route: "/einvoice-check", description: "One e-invoice bundle. Returns verdict PROCEED, REVIEW, or REJECT. 0.07 USDC. Send xml or pdf_base64. Not tax advice. The file is not stored.",
     parameters: q({ xml: s("XRechnung XML. Optional if pdf_base64 is set."), pdf_base64: s("ZUGFeRD or Factur-X PDF as base64. Optional if xml is set.") }, []) },
+  { name: "agentshield_einvoice_convert", route: "/einvoice-convert", description: "Read a PDF or a scan and build an XRechnung or ZUGFeRD file when every required field is visible. 0.18 USDC. A text PDF stays local. A scan goes to OpenRouter. Missing fields are incomplete and no file. Nothing is stored. Not tax advice.",
+    parameters: q({ pdf_base64: s("PDF bytes as base64."), image_base64: s("PNG, JPEG, or WebP as base64."), target_format: s("zugferd or xrechnung. Default zugferd.") }, []) },
+  { name: "agentshield_einvoice_build", route: "/einvoice-build", description: "Build an XRechnung 3.0.2 XML or a ZUGFeRD 2.4 PDF/A-3 from invoice fields. 0.06 USDC. Missing fields or a failed checker are not charged. Not tax advice. The file is not stored.",
+    parameters: q({ format: s("xrechnung or zugferd."), invoice_number: s("Invoice number."), seller: { type: "object" }, buyer: { type: "object" }, lines: { type: "array" }, net_amount: s("Net."), vat_amount: s("VAT."), gross_amount: s("Gross.") }, ["format", "invoice_number", "seller", "buyer", "lines", "net_amount", "vat_amount", "gross_amount"]) },
   { name: "agentshield_choose", route: null, description: "Free. Ask whether a subtask is worth paying for. Returns pay, compute or skip and the route to call.",
     parameters: q({ task: s("One sentence: what you are about to do or look up") }, ["task"]) },
 ];
