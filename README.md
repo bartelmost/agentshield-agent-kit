@@ -13,7 +13,7 @@
 
 ## Install
 
-1.4.0 adds `agentshield_preflight`, `agentshield_sanctions_address`, `agentshield_deniedparty` and `agentshield_sanctions`, and states the current `/vies` (0.015) and `/gleif` (0.01) prices. `/payee/batch` is 0.35, so raise `maxUsdc` before that call. A real check is the production route on Base.
+1.5.0 adds `agentshield_xrechnung` (0.04), `agentshield_zugferd` (0.05), and `agentshield_einvoice_check` (0.07). Raise `maxUsdc` to at least 0.07 before the bundle. A valid result is not tax advice. 1.4.0 adds `agentshield_preflight`, `agentshield_sanctions_address`, `agentshield_deniedparty` and `agentshield_sanctions`, and states the current `/vies` (0.015) and `/gleif` (0.01) prices. `/payee/batch` is 0.35, so raise `maxUsdc` before that call. A real check is the production route on Base.
 
 ```
 npm i agentshield-live
@@ -89,6 +89,7 @@ fields before you proceed. Unknown input returns 404 and is not charged.
 - Agent overview: https://agentshield.live/llms.txt
 - OpenAPI: https://agentshield.live/openapi.json
 - MCP: https://agentshield.live/mcp
+- German e-invoice: https://agentshield.live/erechnung and https://agentshield.live/einvoice
 - Status: https://agentshield.live/status
 - Browser demo: https://agentshield.live/demo
 - Receipt key: https://agentshield.live/.well-known/agentshield-receipt.json

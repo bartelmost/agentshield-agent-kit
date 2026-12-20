@@ -546,6 +546,56 @@
     }
   },
   {
+    "name": "agentshield_xrechnung",
+    "description": "XRechnung 3.0.2 rule check. Returns valid, syntax, scenario, and rule ids. 0.04 USDC. A valid result is not tax advice. The file is not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "xml": {
+          "type": "string",
+          "description": "XRechnung UBL or CII XML."
+        }
+      },
+      "required": [
+        "xml"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_zugferd",
+    "description": "Factur-X or ZUGFeRD PDF check. Returns profile and a match of gross amount, IBAN, and invoice number. 0.05 USDC. MINIMUM and BASIC WL are not EN 16931 e-invoices. The file is not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pdf_base64": {
+          "type": "string",
+          "description": "PDF bytes as base64."
+        }
+      },
+      "required": [
+        "pdf_base64"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_einvoice_check",
+    "description": "One e-invoice bundle. Returns PROCEED, REVIEW, or REJECT. 0.07 USDC. Send xml or pdf_base64. Not tax advice. The file is not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "xml": {
+          "type": "string"
+        },
+        "pdf_base64": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "agentshield_choose",
     "description": "Free. Ask whether a subtask is worth paying for. Returns pay, compute or skip and the route to call.",
     "parameters": {

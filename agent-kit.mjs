@@ -51,6 +51,12 @@ export const tools = [
     parameters: q({ name: s("Person or company name. Matched exactly after normalization.") }, ["name"]) },
   { name: "agentshield_watch", route: "/watch", description: "Monitor one supplier for 30 days with a weekly recheck. Same inputs as agentshield_payee. Returns a secret watch_id; read changes free at GET /watch?id=.",
     parameters: q({ country: s("Register country"), number: s("Company number"), name: s("Optional name"), vatid: s("Optional EU VAT id"), lei: s("Optional LEI"), iban: s("Optional IBAN") }, []) },
+  { name: "agentshield_xrechnung", route: "/xrechnung", description: "XRechnung 3.0.2 rule check with KoSIT 1.6.3. Returns valid, syntax, scenario, and rule ids. 0.04 USDC. A valid result is not tax advice. The file is not stored.",
+    parameters: q({ xml: s("XRechnung UBL or CII XML.") }, ["xml"]) },
+  { name: "agentshield_zugferd", route: "/zugferd", description: "Factur-X or ZUGFeRD PDF check. Returns profile, en16931_compliant, and whether gross amount, IBAN, and invoice number match the visible text. 0.05 USDC. MINIMUM and BASIC WL are not EN 16931 e-invoices. The file is not stored.",
+    parameters: q({ pdf_base64: s("PDF bytes as base64.") }, ["pdf_base64"]) },
+  { name: "agentshield_einvoice_check", route: "/einvoice-check", description: "One e-invoice bundle. Returns verdict PROCEED, REVIEW, or REJECT. 0.07 USDC. Send xml or pdf_base64. Not tax advice. The file is not stored.",
+    parameters: q({ xml: s("XRechnung XML. Optional if pdf_base64 is set."), pdf_base64: s("ZUGFeRD or Factur-X PDF as base64. Optional if xml is set.") }, []) },
   { name: "agentshield_choose", route: null, description: "Free. Ask whether a subtask is worth paying for. Returns pay, compute or skip and the route to call.",
     parameters: q({ task: s("One sentence: what you are about to do or look up") }, ["task"]) },
 ];
