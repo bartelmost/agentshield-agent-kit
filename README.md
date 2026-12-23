@@ -9,6 +9,7 @@
 - Each answer has `ok` and a `failed` list, so it drops into if/else logic
 - x402: USDC on Base, from 0.001 USDC per call, no account, no API key
 - Unknown or out-of-scope input returns 404 and is not charged
+- Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.
 - Free `choose_route` tool answers `pay`, `compute` or `skip` first
 
 ## Install
