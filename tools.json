@@ -1,7 +1,7 @@
 [
   {
     "name": "agentshield_einvoice_convert",
-    "description": "Read a PDF or a scan and build an XRechnung or ZUGFeRD file when every required field is visible. 0.18 USDC. A text PDF stays local. A scan goes to OpenRouter. Missing fields are incomplete and no file. Nothing is stored. Not tax advice.",
+    "description": "Read a PDF or a scan and build an XRechnung or ZUGFeRD file when every required field is visible. 0.18 USDC. A text PDF stays local. A scan goes to OpenRouter. Missing fields are incomplete and no file. Nothing is stored. Not tax advice. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -20,7 +20,7 @@
   },
   {
     "name": "agentshield_einvoice_build",
-    "description": "Build an XRechnung 3.0.2 XML or a ZUGFeRD 2.4 PDF/A-3 from invoice fields. 0.06 USDC. Missing fields or a failed checker are not charged. Not tax advice. The file is not stored.",
+    "description": "Build an XRechnung 3.0.2 XML or a ZUGFeRD 2.4 PDF/A-3 from invoice fields. 0.06 USDC. Missing fields or a failed checker are not charged. Not tax advice. The file is not stored. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -28,6 +28,15 @@
           "type": "string"
         },
         "invoice_number": {
+          "type": "string"
+        },
+        "issue_date": {
+          "type": "string"
+        },
+        "delivery_date": {
+          "type": "string"
+        },
+        "currency": {
           "type": "string"
         },
         "seller": {
@@ -38,17 +47,157 @@
         },
         "lines": {
           "type": "array"
+        },
+        "net_amount": {
+          "type": "string"
+        },
+        "vat_amount": {
+          "type": "string"
+        },
+        "gross_amount": {
+          "type": "string"
+        },
+        "buyer_reference": {
+          "type": "string"
+        },
+        "pdf_base64": {
+          "type": "string"
         }
       },
       "required": [
-        "format"
+        "format",
+        "invoice_number",
+        "issue_date",
+        "delivery_date",
+        "currency",
+        "seller",
+        "buyer",
+        "lines",
+        "net_amount",
+        "vat_amount",
+        "gross_amount"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_payee",
+    "description": "Check a company before it is treated as the payee: official register status, EU VIES, GLEIF and IBAN format, plus name_match against the invoice name. Returns decision proceed or review and failed checks. A silent source is not charged. Not a sanctions screen. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "description": "Register country for number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA, US, DK, EE, BE, HR, PL, SK, LV, LT, MT, CY, IL, RO, TW"
+        },
+        "number": {
+          "type": "string",
+          "description": "Company number in that register's shape"
+        },
+        "name": {
+          "type": "string",
+          "description": "Optional company name as written on the invoice"
+        },
+        "vatid": {
+          "type": "string",
+          "description": "Optional EU VAT id with prefix"
+        },
+        "lei": {
+          "type": "string",
+          "description": "Optional 20-character LEI"
+        },
+        "iban": {
+          "type": "string",
+          "description": "Optional beneficiary IBAN"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Optional decimal amount"
+        },
+        "currency": {
+          "type": "string",
+          "description": "Optional currency code"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Optional remittance text"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_register",
+    "description": "Official company register name and status for a company number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA federal, PL KRS, DK CVR, EE, BE, SK, LV, LT, US EDGAR, TW GCIS, HR, MT, CY, IL, RO. MT looks like C 2833. TW is an 8-digit Unified Business No. CY is the numeric registration number. IL is 9 digits. RO is the CUI, 2 to 10 digits. US state=CT, CO or TX is that state file. PL is the 10-digit KRS, not REGON. DK and EE are 8 digits. Returns legal_name, entity_status, status_class (active, wind_up, inactive, unknown, not_found) and next. A bad check digit or a silent register is not charged. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string",
+          "description": "Two-letter register country"
+        },
+        "number": {
+          "type": "string",
+          "description": "Company number in that register's shape"
+        }
+      },
+      "required": [
+        "country",
+        "number"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_watch",
+    "description": "Monitor one supplier for 30 days with a weekly recheck. Same inputs as agentshield_payee. Returns a secret watch_id; read changes free at GET /watch?id=. 0.20 USDC. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string"
+        },
+        "number": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "vatid": {
+          "type": "string"
+        },
+        "lei": {
+          "type": "string"
+        },
+        "iban": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_choose",
+    "description": "Free. Ask whether a subtask is worth paying for. Returns pay, compute or skip and the route to call. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "description": "One sentence: what you are about to do or look up"
+        }
+      },
+      "required": [
+        "task"
       ],
       "additionalProperties": false
     }
   },
   {
     "name": "agentshield_transfer",
-    "description": "Check a bank transfer before money moves: IBAN, BIC, amount, SEPA scope, remittance text, name. Returns ok and failed fields.",
+    "description": "Check a bank transfer before money moves: IBAN, BIC, amount, SEPA scope, remittance text, name. Returns ok and failed fields. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -89,7 +238,7 @@
   },
   {
     "name": "agentshield_invoice",
-    "description": "Check an invoice before sending or paying: net + VAT = gross, VAT rate, IBAN, VAT id, date, number. Optional registry=1 asks EU VIES. Returns ok and failed fields.",
+    "description": "Check an invoice before sending or paying: net + VAT = gross, VAT rate, IBAN, VAT id, date, number. Optional registry=1 asks EU VIES. Returns ok and failed fields. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -147,7 +296,7 @@
   },
   {
     "name": "agentshield_deadline",
-    "description": "Add or subtract business days, skipping weekends and public holidays of a country or region.",
+    "description": "Add or subtract business days, skipping weekends and public holidays of a country or region. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -178,7 +327,7 @@
   },
   {
     "name": "agentshield_holidays",
-    "description": "All statutory public holidays of a year for a country, optionally one region.",
+    "description": "All statutory public holidays of a year for a country, optionally one region. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -204,7 +353,7 @@
   },
   {
     "name": "agentshield_cryptopay",
-    "description": "Check an EVM stablecoin transfer: recipient checksum, token contract on that chain.",
+    "description": "Check an EVM stablecoin transfer: recipient checksum, token contract on that chain. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -230,7 +379,7 @@
   },
   {
     "name": "agentshield_fields",
-    "description": "Check required Peppol invoice fields before sending. Not arithmetic. Returns ok and the missing fields.",
+    "description": "Check required Peppol invoice fields before sending. Not arithmetic. Returns ok and the missing fields. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -263,7 +412,7 @@
   },
   {
     "name": "agentshield_routing",
-    "description": "Check a German BLZ, Swiss IID, or Banxico SPEI clave before money moves. Not a SWIFT BIC lookup.",
+    "description": "Check a German BLZ, Swiss IID, or Banxico SPEI clave before money moves. Not a SWIFT BIC lookup. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -284,8 +433,30 @@
     }
   },
   {
+    "name": "agentshield_issued",
+    "description": "Before sending USDC or EURC, check that Circle currently reports that token on this chain. Returns ok, failed, verified, not_verified, source and as_of. A bad code, another token, or a silent or stale answer is not charged. Not a contract, price, or balance. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "USDC or EURC"
+        },
+        "chain": {
+          "type": "string",
+          "description": "Circle printed chain code, such as BASE, ETH, POLY, or SOL"
+        }
+      },
+      "required": [
+        "token",
+        "chain"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "agentshield_quote",
-    "description": "Check a quoted conversion before accepting a payment promise or sending the converted amount. Returns ok, failed, verified, not_verified, the ECB reference rate, source and as_of. A bad code or a silent source is not charged. Not a live trading price.",
+    "description": "GET /quote. Check a quoted conversion before accepting a payment promise or sending the converted amount. Returns ok, failed, verified, not_verified, the ECB reference rate, source and as_of. A bad code or a silent source is not charged. Not a live trading price. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -325,7 +496,7 @@
   },
   {
     "name": "agentshield_endpoint",
-    "description": "Check a Peppol buyer endpoint before an invoice is sent. Returns whether the OpenPeppol Directory lists the participant and the BIS Billing 3.0 invoice type. Not an SMP lookup. A bad id or a silent directory is not charged.",
+    "description": "GET /endpoint. Check a Peppol buyer endpoint before an invoice is sent. Returns whether the OpenPeppol Directory lists the participant and the BIS Billing 3.0 invoice type. Not an SMP lookup. A bad id or a silent directory is not charged. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -342,7 +513,7 @@
   },
   {
     "name": "agentshield_settle",
-    "description": "Check when a TARGET, Fedwire, or CHAPS payment can arrive. Not a bank cutoff.",
+    "description": "Check when a TARGET, Fedwire, or CHAPS payment can arrive. Not a bank cutoff. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -364,7 +535,7 @@
   },
   {
     "name": "agentshield_value",
-    "description": "Check a Lynx, ACSS, Real-Time Rail, SIC, or euroSIC value date. TARGET, Fedwire, and CHAPS are settle.",
+    "description": "Check a Lynx, ACSS, Real-Time Rail, SIC, or euroSIC value date. TARGET, Fedwire, and CHAPS are settle. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -385,77 +556,8 @@
     }
   },
   {
-    "name": "agentshield_payee",
-    "description": "Check a company before it is treated as the payee: official register status, EU VIES, GLEIF and IBAN format, plus name_match against the invoice name. Returns decision proceed or review and failed checks. A silent source is not charged. Not a sanctions screen.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "country": {
-          "type": "string",
-          "description": "Register country for number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA, US"
-        },
-        "number": {
-          "type": "string",
-          "description": "Company number in that register's shape"
-        },
-        "name": {
-          "type": "string",
-          "description": "Optional company name as written on the invoice"
-        },
-        "vatid": {
-          "type": "string",
-          "description": "Optional EU VAT id with prefix"
-        },
-        "lei": {
-          "type": "string",
-          "description": "Optional 20-character LEI"
-        },
-        "iban": {
-          "type": "string",
-          "description": "Optional beneficiary IBAN"
-        },
-        "amount": {
-          "type": "string",
-          "description": "Optional decimal amount"
-        },
-        "currency": {
-          "type": "string",
-          "description": "Optional currency code"
-        },
-        "reference": {
-          "type": "string",
-          "description": "Optional remittance text"
-        }
-      },
-      "required": [],
-      "additionalProperties": false
-    }
-  },
-  {
-    "name": "agentshield_register",
-    "description": "Official company register name and status for a company number: NO, CZ, FI, FR, GB, IE, SE, CH, NZ, CA federal, PL KRS, DK CVR, EE, US EDGAR. PL is the 10-digit KRS, not REGON. DK and EE are 8 digits. Returns legal_name, entity_status, status_class (active, wind_up, inactive, unknown, not_found) and next. A bad check digit or a silent register is not charged.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "country": {
-          "type": "string",
-          "description": "Two-letter register country"
-        },
-        "number": {
-          "type": "string",
-          "description": "Company number in that register's shape"
-        }
-      },
-      "required": [
-        "country",
-        "number"
-      ],
-      "additionalProperties": false
-    }
-  },
-  {
     "name": "agentshield_gleif",
-    "description": "Live GLEIF record for an LEI: legal name, entity status, and jurisdiction (seat). Not a parent, subsidiary, or group hierarchy. 0.01 USDC. If GLEIF does not answer, the call is not charged.",
+    "description": "Live GLEIF record for an LEI: legal name, entity status, and jurisdiction (seat). Not a parent, subsidiary, or group hierarchy. If GLEIF does not answer, the call is not charged. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -472,7 +574,7 @@
   },
   {
     "name": "agentshield_payee_batch",
-    "description": "Vet up to 10 suppliers in one call (supplier onboarding). Each row is a /payee check; returns proceed or review per row. 0.35 USDC. Not a sanctions screen.",
+    "description": "Vet up to 10 suppliers in one call (supplier onboarding). Each row is a /payee check; returns proceed or review per row. 0.35 USDC. Not a sanctions screen. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -492,37 +594,8 @@
     }
   },
   {
-    "name": "agentshield_watch",
-    "description": "Monitor one supplier for 30 days with a weekly recheck. Same inputs as agentshield_payee. Returns a secret watch_id; read changes free at GET /watch?id=. 0.20 USDC.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "country": {
-          "type": "string"
-        },
-        "number": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "vatid": {
-          "type": "string"
-        },
-        "lei": {
-          "type": "string"
-        },
-        "iban": {
-          "type": "string"
-        }
-      },
-      "required": [],
-      "additionalProperties": false
-    }
-  },
-  {
     "name": "agentshield_preflight",
-    "description": "Check an x402 402 challenge before you sign it. Returns OK_TO_PAY, REVIEW, or DO_NOT_PAY. 0.01 USDC. Does not sign. A clear address is not a clearance. Not legal advice.",
+    "description": "Check an x402 402 challenge before you sign it. Returns OK_TO_PAY, REVIEW, or DO_NOT_PAY. 0.01 USDC. Does not sign. Not a name screen. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -543,7 +616,7 @@
   },
   {
     "name": "agentshield_sanctions_address",
-    "description": "Exact OFAC SDN digital-currency address match, the same list as /preflight. Returns LISTED or NO_MATCH. 0.004 USDC. A clear result is not a clearance and not legal advice.",
+    "description": "Exact OFAC SDN digital-currency address match, the same list as /preflight. Returns LISTED or NO_MATCH. 0.004 USDC. A clear result is not a clearance. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -560,7 +633,7 @@
   },
   {
     "name": "agentshield_deniedparty",
-    "description": "Exact normalized match on the US Consolidated Screening List. Returns LISTED or NO_MATCH. 0.004 USDC. A clear result is not a clearance and not legal advice. The queried name is not stored.",
+    "description": "Exact normalized match on the US Consolidated Screening List. Returns LISTED or NO_MATCH. 0.004 USDC. A clear result is not a clearance. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -577,7 +650,7 @@
   },
   {
     "name": "agentshield_sanctions",
-    "description": "Exact normalized match on OFAC SDN, the UN Security Council list, and the UK Sanctions List. Returns LISTED or NO_MATCH. 0.018 USDC. Not a fuzzy search. A clear result is not a clearance and not legal advice. The queried name is not stored.",
+    "description": "Exact normalized match on OFAC SDN, the UN list, and the UK Sanctions List. Returns LISTED or NO_MATCH. 0.018 USDC. A clear result is not a clearance. The queried name is not stored. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -594,7 +667,7 @@
   },
   {
     "name": "agentshield_xrechnung",
-    "description": "XRechnung 3.0.2 rule check. Returns valid, syntax, scenario, and rule ids. 0.04 USDC. A valid result is not tax advice. The file is not stored.",
+    "description": "XRechnung 3.0.2 rule check with KoSIT 1.6.3. Returns valid, syntax UBL or CII, scenario, rule ids, and warnings. 0.04 USDC. A valid result is not tax advice. The file is not stored. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -611,7 +684,7 @@
   },
   {
     "name": "agentshield_zugferd",
-    "description": "Factur-X or ZUGFeRD PDF check. Returns profile and a match of gross amount, IBAN, and invoice number. 0.05 USDC. MINIMUM and BASIC WL are not EN 16931 e-invoices. The file is not stored.",
+    "description": "Factur-X or ZUGFeRD PDF check. Returns profile, KoSIT valid, invoice fields, and consistency of gross amount, IBAN, and invoice number. 0.05 USDC. The file is not stored. Not tax advice. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -628,34 +701,19 @@
   },
   {
     "name": "agentshield_einvoice_check",
-    "description": "One e-invoice bundle. Returns PROCEED, REVIEW, or REJECT. 0.07 USDC. Send xml or pdf_base64. Not tax advice. The file is not stored.",
+    "description": "One e-invoice bundle. Returns PROCEED, REVIEW, or REJECT. 0.07 USDC. The file is not stored. Not tax advice. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
         "xml": {
-          "type": "string"
+          "type": "string",
+          "description": "XRechnung XML."
         },
         "pdf_base64": {
-          "type": "string"
-        }
-      },
-      "additionalProperties": false
-    }
-  },
-  {
-    "name": "agentshield_choose",
-    "description": "Free. Ask whether a subtask is worth paying for. Returns pay, compute or skip and the route to call.",
-    "parameters": {
-      "type": "object",
-      "properties": {
-        "task": {
           "type": "string",
-          "description": "One sentence: what you are about to do or look up"
+          "description": "ZUGFeRD or Factur-X PDF as base64."
         }
       },
-      "required": [
-        "task"
-      ],
       "additionalProperties": false
     }
   }
