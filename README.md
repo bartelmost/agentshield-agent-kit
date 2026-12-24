@@ -3,7 +3,7 @@
 **Verify before you act.** Tool definitions and a paying caller for [agentshield.live](https://agentshield.live): deterministic pay-per-call checks an AI agent runs before money moves, an invoice goes out, or a deadline is promised.
 
 - Payee check: `/payee` answers "may I pay this company?" from the official register, EU VIES, GLEIF and the IBAN format, with `name_match` against the invoice name
-- Live lookups: `/register` (14 official company registers, `status_class` active, wind_up, inactive) and `/gleif` (0.01 USDC: legal name, entity status, and seat. Not a parent, subsidiary, or group hierarchy). A standalone EU VIES lookup is `/vies` at 0.015 USDC
+- Live lookups: `/register` (24 official company registers, `status_class` active, wind_up, inactive) and `/gleif` (0.01 USDC: legal name, entity status, and seat. Not a parent, subsidiary, or group hierarchy). A standalone EU VIES lookup is `/vies` at 0.015 USDC
 - Before you sign a foreign 402: `/preflight` (0.01). Name and address screens: `/sanctions` (0.018), `/sanctions-address` (0.004), `/deniedparty` (0.004). A clear result is not a clearance. Up to 10 suppliers: `/payee/batch` (0.35)
 - Bundles: `/transfer`, `/invoice`, `/fields`, `/routing`, `/deadline`, `/holidays`, `/cryptopay`, `/settle`, `/value`, plus every single check on the route list
 - Each answer has `ok` and a `failed` list, so it drops into if/else logic
