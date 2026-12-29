@@ -1,5 +1,65 @@
 [
   {
+    "name": "agentshield_uptime",
+    "description": "One HTTP check of a public URL. 0.02 USDC. Private, loopback, link-local, and metadata addresses are refused. One measurement, no history. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "timeout_ms": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_token_verdict",
+    "description": "Grade a Base or Solana token from public pair and security figures. 0.019 USDC. Payment is USDC on Base. An EOA, a pool, or an unknown address is not charged. Not financial advice. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tokenAddress": {
+          "type": "string"
+        },
+        "chain": {
+          "type": "string"
+        },
+        "requestKey": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tokenAddress"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "agentshield_textguard",
+    "description": "Scan one text for injection patterns and redact emails, phones, SSNs, cards, IBANs, labeled names, and street addresses. 0.0045 USDC. A miss is not proof the text is safe. Over 20000 characters is not charged. The text is not stored. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "agentshield_einvoice_convert",
     "description": "Read a PDF or a scan and build an XRechnung or ZUGFeRD file when every required field is visible. 0.18 USDC. A text PDF stays local. A scan goes to OpenRouter. 200 is only complete with kosit_valid true. Missing required fields are 404, status incomplete, missing_fields, Not charged: a text PDF before payment, a scan after payment without settlement. Nothing is stored. Not tax advice. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
