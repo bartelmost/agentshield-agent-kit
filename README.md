@@ -109,3 +109,5 @@ Tested against the live service with a real payment:
 ## MCP
 
 Remote server (free `choose_route`, `list_routes`, `describe_route`): `https://agentshield.live/mcp`. Also listed in the official MCP registry as `live.agentshield/facts`.
+
+`/textguard` (0.0045) scans text and redacts obvious personal data. `/token-verdict` (0.019) grades a Base or Solana token from public figures. `/uptime` (0.02) checks one public URL. A private address is not charged.
