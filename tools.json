@@ -1,7 +1,7 @@
 [
   {
     "name": "agentshield_einvoice_convert",
-    "description": "Read a PDF or a scan and build an XRechnung or ZUGFeRD file when every required field is visible. 0.18 USDC. A text PDF stays local. A scan goes to OpenRouter. Missing fields are incomplete and no file. Nothing is stored. Not tax advice. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
+    "description": "Read a PDF or a scan and build an XRechnung or ZUGFeRD file when every required field is visible. 0.18 USDC. A text PDF stays local. A scan goes to OpenRouter. 200 is only complete with kosit_valid true. Missing required fields are 404, status incomplete, missing_fields, Not charged: a text PDF before payment, a scan after payment without settlement. Nothing is stored. Not tax advice. Optional x402 extension payment-identifier, required false. The same id and the same request within 15 minutes returns the stored answer and the same receipt, with no second payment. A /watch id stays available until that observation ends. The same id with a different request is 409 and is not charged. Without an id, the call is unchanged. /einvoice-build and /einvoice-convert do not store the generated file. Receipt photos and uploaded input files are not stored.",
     "parameters": {
       "type": "object",
       "properties": {
